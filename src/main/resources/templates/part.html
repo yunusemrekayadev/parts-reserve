@@ -1,0 +1,63 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org" th:lang="${language}">
+<head th:replace="~{fragments :: head(${part.name(language)})}"></head>
+<body>
+<div th:replace="~{fragments :: header('inventory')}"></div>
+<main class="wrap main" id="main" tabindex="-1">
+  <a class="back" th:href="@{|/${language}|}"><svg th:replace="~{fragments :: icon('back')}"></svg><span th:text="#{back}">Back to inventory</span></a>
+  <header class="page-heading">
+    <span class="tag category" th:text="${#messages.msg('category.' + part.category)}">Mechanical</span>
+    <h1 th:text="${part.name(language)}">Sealed ball bearing</h1>
+    <p th:text="|${part.sku} · ${#messages.msg('bin')} ${part.bin}|">SKU · A–04</p>
+  </header>
+  <div th:replace="~{fragments :: messages}"></div>
+  <div class="detail-grid">
+    <div class="stack">
+      <section class="card detail-card" aria-labelledby="inventory-heading">
+        <h2 id="inventory-heading" th:text="#{inventory}">Inventory</h2>
+        <dl class="data-points">
+          <div><dt th:text="#{on_hand}">On hand</dt><dd th:text="${part.onHand}">28</dd></div>
+          <div><dt th:text="#{held}">Reserved</dt><dd th:text="${part.held}">6</dd></div>
+          <div><dt th:text="#{available}">Available</dt><dd data-testid="available-units" th:text="${part.available()}">22</dd></div>
+          <div><dt th:text="#{reorder}">Reorder level</dt><dd th:text="${part.reorderLevel}">5</dd></div>
+        </dl>
+      </section>
+      <section class="card detail-card" aria-labelledby="history-heading">
+        <h2 id="history-heading" th:text="#{stock_history}">Stock history</h2>
+        <p th:if="${#lists.isEmpty(history)}" class="empty" th:text="#{empty_history}">No movement has been recorded.</p>
+        <ul th:unless="${#lists.isEmpty(history)}" class="history">
+          <li th:each="movement : ${history}">
+            <div><strong th:text="${#messages.msg('event.' + movement.kind)}">Stock reserved</strong><small th:text="|${movement.actor} · ${T(dev.partsreserve.web.InterfaceLocale).timestamp(movement.recordedAt, language)}|">Planner · today</small></div>
+            <span th:text="|×${movement.quantity}|">×6</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="card detail-card" aria-labelledby="reserve-heading">
+        <h2 id="reserve-heading" th:text="#{reserve}">Reserve stock</h2>
+        <p th:if="${part.available() <= 0}" class="empty" th:text="#{no_stock}">There are no available units.</p>
+        <form th:if="${part.available() > 0}" class="fields" method="post" th:action="@{|/${language}/parts/${part.id}/reserve|}" aria-labelledby="reserve-heading">
+          <input type="hidden" name="requestId" th:value="${requestId}">
+          <div class="field"><label for="job" th:text="#{job}">Work order</label><input id="job" name="job" required minlength="3" maxlength="32" autocomplete="off" aria-describedby="job-example"><small id="job-example" th:text="#{job_hint}">For example, WO-1042.</small></div>
+          <div class="field"><label for="quantity" th:text="#{quantity}">Quantity</label><input id="quantity" name="quantity" type="number" min="1" th:max="${T(java.lang.Math).min(1000, part.available())}" value="1" required></div>
+          <div class="field"><label for="duration" th:text="#{duration}">Hold duration</label><select id="duration" name="duration" required>
+            <option th:each="minutes : ${holdMinutes}" th:value="${minutes}" th:selected="${minutes == 120}" th:text="${#messages.msg('duration.' + minutes)}">2 hours</option>
+          </select></div>
+          <p class="muted" th:text="#{reserve_hint}">Reserved units become available when the hold expires.</p>
+          <button class="button primary" type="submit"><span th:text="#{reserve}">Reserve stock</span><svg th:replace="~{fragments :: icon('arrow')}"></svg></button>
+        </form>
+      </section>
+      <section th:if="${actor.stockroom}" class="card detail-card" aria-labelledby="restock-heading">
+        <h2 id="restock-heading" th:text="#{restock}">Add stock</h2>
+        <form class="fields" method="post" th:action="@{|/${language}/parts/${part.id}/restock|}" aria-labelledby="restock-heading">
+          <div class="field"><label for="count" th:text="#{quantity}">Quantity</label><input id="count" name="count" type="number" min="1" max="1000" required></div>
+          <button class="button secondary" type="submit" th:text="#{restock}">Add stock</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

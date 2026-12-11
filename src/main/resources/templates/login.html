@@ -1,0 +1,24 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org" th:lang="${language}">
+<head th:replace="~{fragments :: head(#{login})}"></head>
+<body>
+<div th:replace="~{fragments :: header('login')}"></div>
+<main class="wrap main" id="main" tabindex="-1">
+  <div class="login-grid">
+    <header class="login-intro"><h1 th:text="#{login_title}">Sign in to Parts Reserve</h1><p th:text="#{login_intro}">Reserve spare parts for work orders.</p><img th:src="@{/assets/images/stockroom.webp}" width="1500" height="750" alt=""></header>
+    <section class="card detail-card" aria-labelledby="sign-in-heading">
+      <h2 id="sign-in-heading" th:text="#{login}">Sign in</h2>
+      <p class="message error" role="alert" th:if="${param.error != null}" th:text="#{login_invalid}">Check your username and password.</p>
+      <form class="fields" method="post" th:action="@{/auth/sign-in}">
+        <input type="hidden" name="language" th:value="${language}">
+        <div class="field"><label for="username" th:text="#{user}">Username</label><input id="username" name="username" autocomplete="username" required maxlength="80"></div>
+        <div class="field"><label for="password" th:text="#{password}">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="72"></div>
+        <button class="button primary" type="submit"><span th:text="#{login}">Sign in</span><svg th:replace="~{fragments :: icon('arrow')}"></svg></button>
+      </form>
+      <p class="muted login-note" th:if="${demo}" th:text="#{demo_hint}">Use the planner or stockroom account.</p>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

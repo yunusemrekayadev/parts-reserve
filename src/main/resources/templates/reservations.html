@@ -1,0 +1,40 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org" th:lang="${language}">
+<head th:replace="~{fragments :: head(#{reservations})}"></head>
+<body>
+<div th:replace="~{fragments :: header('reservations')}"></div>
+<main class="wrap main" id="main" tabindex="-1">
+  <header class="page-heading"><h1 th:text="#{reservations}">Reservations</h1><p th:text="#{reservation_intro}">Review active holds for your work orders.</p></header>
+  <div th:replace="~{fragments :: messages}"></div>
+  <section class="card panel reservation-panel" th:aria-label="#{reservations}">
+    <form class="filters" method="get" th:action="@{|/${language}/reservations|}">
+      <div class="field"><label for="state" th:text="#{status}">Status</label><select name="state" id="state">
+        <option value="" th:text="#{all_status}">All statuses</option>
+        <option th:each="state : ${states}" th:value="${state.name()}" th:selected="${selectedState == state.name()}" th:text="${#messages.msg('state.' + state.name())}">Held</option>
+      </select></div>
+      <button class="button secondary" th:text="#{filter}" type="submit">Apply filters</button>
+    </form>
+    <p class="muted" th:text="#{timezone}">Times shown in Istanbul time.</p>
+    <p th:if="${#lists.isEmpty(reservations)}" class="empty" th:text="#{empty_reservations}">There are no reservations.</p>
+    <ul th:unless="${#lists.isEmpty(reservations)}" class="reservation-list">
+      <li th:each="reservation : ${reservations}">
+        <div class="reservation-name">
+          <strong th:text="${reservation.job}">WO-1042</strong>
+          <a class="record-link" th:href="@{|/${language}/parts/${reservation.partId}|}" th:text="${reservation.partName(language)}">Sealed ball bearing</a>
+          <small th:text="|${reservation.sku} · ×${reservation.quantity}|">SKU · 6</small>
+        </div>
+        <div class="reservation-info"><span class="tag" th:classappend="${reservation.state.name().toLowerCase()}" th:text="${#messages.msg('state.' + reservation.state.name())}">Held</span>
+          <small th:text="|${#messages.msg('expires')} · ${T(dev.partsreserve.web.InterfaceLocale).timestamp(reservation.expiresAt, language)}|">Expires · 12 Dec</small>
+          <small th:if="${actor.stockroom}" th:text="|${#messages.msg('owner')} · ${reservation.requestedBy}|">Requested by · Planner</small>
+        </div>
+        <div class="actions" th:if="${reservation.state.name() == 'HELD'}">
+          <form th:if="${actor.stockroom}" th:action="@{|/${language}/reservations/${reservation.id}/issue|}" method="post"><button type="submit" class="button primary compact" th:text="#{issue}">Issue parts</button></form>
+          <form th:action="@{|/${language}/reservations/${reservation.id}/release|}" method="post"><button type="submit" class="button secondary compact" th:text="#{release}">Release hold</button></form>
+        </div>
+      </li>
+    </ul>
+  </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

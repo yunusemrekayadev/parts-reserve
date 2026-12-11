@@ -1,0 +1,66 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head th:fragment="head(label)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#24282c">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" th:href="@{/assets/mark.svg}" type="image/svg+xml">
+  <link rel="stylesheet" th:href="@{/assets/site.css}">
+  <title th:text="${label} + ' · ' + #{brand}">Parts Reserve</title>
+</head>
+<body>
+<div th:fragment="header(active)">
+  <a class="skip" href="#main" th:text="#{skip}">Skip to main content</a>
+  <header class="topbar">
+    <div class="wrap nav-inner">
+      <a class="wordmark" th:href="@{|/${language}|}"><img th:src="@{/assets/mark.svg}" width="37" height="37" alt=""><strong th:text="#{brand}">Parts Reserve</strong></a>
+      <nav class="main-nav" th:if="${actor != null}" th:aria-label="#{nav}">
+        <a th:href="@{|/${language}|}" th:aria-current="${active == 'inventory'} ? 'page' : null">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><span th:text="#{inventory}">Inventory</span>
+        </a>
+        <a th:href="@{|/${language}/reservations|}" th:aria-current="${active == 'reservations'} ? 'page' : null">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2m-6 5h6m-6 4h6"/></svg><span th:text="#{reservations}">Reservations</span>
+        </a>
+        <a th:if="${actor.stockroom}" th:href="@{|/${language}/catalog/new|}" th:aria-current="${active == 'new'} ? 'page' : null">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg><span th:text="#{add_part}">Add part</span>
+        </a>
+      </nav>
+      <div class="header-tools">
+        <nav class="languages" th:aria-label="#{lang}">
+          <a th:href="${'/tr' + switchSuffix}" th:aria-current="${language == 'tr'} ? 'page' : null" lang="tr" aria-label="TR (Türkçe)">TR</a>
+          <a th:href="${'/en' + switchSuffix}" th:aria-current="${language == 'en'} ? 'page' : null" lang="en" aria-label="EN (English)">EN</a>
+        </nav>
+        <div class="session" th:if="${actor != null}">
+          <span class="role" th:text="${actor.stockroom} ? #{stockroom} : #{planner}">Planner</span>
+          <form th:action="@{/auth/sign-out}" method="post">
+            <input type="hidden" name="language" th:value="${language}">
+            <button type="submit" class="logout" th:aria-label="#{logout}" th:title="#{logout}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </header>
+</div>
+<div th:fragment="messages">
+  <p th:if="${notice}" class="message success" role="status" th:text="${#messages.msg(notice)}">Saved</p>
+  <p th:if="${problem}" class="message error" role="alert" th:text="${#messages.msg(problem)}">Check the form</p>
+</div>
+<footer th:fragment="footer" class="footer"><div class="wrap"><strong th:text="#{brand}">Parts Reserve</strong><small th:if="${demo}" th:text="#{demo}">Demo workspace</small></div></footer>
+<svg th:fragment="icon(name)" viewBox="0 0 24 24" aria-hidden="true">
+  <g th:switch="${name}">
+    <path th:case="'mechanical'" d="m12 3 8 4.5V17l-8 4.5L4 17V7.5Zm0 0v18m-8-14 16 9.5m0-9.5L4 17"/>
+    <path th:case="'electrical'" d="m13 2-8 12h6l-1 8 9-12h-7z"/>
+    <path th:case="'consumables'" d="M5 7h14v13H5Zm-2-3h18v3H3zm6 7h6"/>
+    <path th:case="'available'" d="M5 12l4 4L19 6M5 20h14"/>
+    <path th:case="'held'" d="M7 4h10v16l-5-3-5 3z"/>
+    <path th:case="'low'" d="M12 3 3 20h18L12 3zm0 6v4m0 3v.5"/>
+    <path th:case="'arrow'" d="M4 12h15m-6-6 6 6-6 6"/>
+    <path th:case="'back'" d="M20 12H5m6 6-6-6 6-6"/>
+    <g th:case="'search'"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5"/></g>
+  </g>
+</svg>
+</body>
+</html>

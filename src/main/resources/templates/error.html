@@ -1,0 +1,10 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments :: head(#{error.title})}"></head>
+<body>
+<main class="wrap main" id="main">
+  <header class="page-heading"><h1 th:text="#{error.title}">This page is unavailable</h1><p th:text="#{error.body}">Return to your workspace.</p></header>
+  <a th:href="@{|/${#locale.language}|}" class="button primary" th:text="#{back}">Back to inventory</a>
+</main>
+</body>
+</html>

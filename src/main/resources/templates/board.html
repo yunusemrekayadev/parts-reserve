@@ -1,0 +1,76 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org" th:lang="${language}">
+<head th:replace="~{fragments :: head(#{inventory})}"></head>
+<body>
+<div th:replace="~{fragments :: header('inventory')}"></div>
+<main class="wrap main" id="main" tabindex="-1">
+  <div th:replace="~{fragments :: messages}"></div>
+  <header class="page-heading title-actions">
+    <div><h1 th:text="#{heading}">Inventory overview</h1><p th:text="#{subtitle}">Find parts and check availability.</p></div>
+    <a th:if="${actor.stockroom}" class="button primary" th:href="@{|/${language}/catalog/new|}" th:text="#{add_part}">Add part</a>
+  </header>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h2 id="hero-title" th:text="#{hero}">Keep the next repair moving.</h2>
+      <p th:text="#{hero_copy}">Hold the parts a job needs.</p>
+      <a class="button primary" href="#catalog"><span th:text="#{browse}">Browse parts</span><svg th:replace="~{fragments :: icon('arrow')}"></svg></a>
+    </div>
+    <div class="hero-photo"><img th:src="@{/assets/images/stockroom.webp}" width="1500" height="750" alt="" fetchpriority="high"></div>
+  </section>
+  <div class="metrics">
+    <article class="card metric"><span class="icon-box mechanical"><svg th:replace="~{fragments :: icon('mechanical')}"></svg></span><div><h2 th:text="#{metrics_parts}">Catalog items</h2><strong th:text="${metrics.parts}">6</strong></div></article>
+    <article class="card metric"><span class="icon-box ok"><svg th:replace="~{fragments :: icon('available')}"></svg></span><div><h2 th:text="#{metrics_available}">Available units</h2><strong th:text="${metrics.available}">88</strong></div></article>
+    <article class="card metric"><span class="icon-box electrical"><svg th:replace="~{fragments :: icon('held')}"></svg></span><div><h2 th:text="#{metrics_held}">Reserved units</h2><strong th:text="${metrics.held}">11</strong></div></article>
+    <article class="card metric"><span class="icon-box consumables"><svg th:replace="~{fragments :: icon('low')}"></svg></span><div><h2 th:text="#{metrics_low}">Low-stock items</h2><strong th:text="${metrics.low}">2</strong></div></article>
+  </div>
+  <div class="board-grid">
+    <section class="card panel" id="catalog" aria-labelledby="catalog-heading">
+      <div class="panel-heading"><h2 id="catalog-heading" th:text="#{catalog}">Parts catalog</h2><p th:text="#{catalog_hint}">Search by part name, SKU, or bin.</p></div>
+      <form class="filters" th:action="@{|/${language}|}" method="get">
+        <label class="search">
+          <svg th:replace="~{fragments :: icon('search')}"></svg><span class="sr-only" th:text="#{search}">Search parts</span>
+          <input type="search" name="q" maxlength="80" th:value="${q}" th:placeholder="#{search_hint}">
+        </label>
+        <div>
+          <label class="sr-only" for="category" th:text="#{category}">Category</label>
+          <select name="category" id="category">
+            <option value="" th:text="#{all_categories}">All categories</option>
+            <option th:each="key : ${categories}" th:value="${key}" th:selected="${key == category}" th:text="${#messages.msg('category.' + key)}">Category</option>
+          </select>
+        </div>
+        <button type="submit" class="button secondary" th:text="#{filter}">Apply filters</button>
+        <a th:if="${q != '' or category != ''}" class="text-link" th:href="@{|/${language}|}" th:text="#{clear}">Clear filters</a>
+      </form>
+      <p th:if="${#lists.isEmpty(parts)}" class="empty" th:text="#{empty_parts}">No parts match these filters.</p>
+      <table th:unless="${#lists.isEmpty(parts)}" class="stock-table" th:aria-label="#{catalog}">
+        <thead><tr><th scope="col" th:text="#{part}">Part</th><th scope="col" th:text="#{bin}">Bin</th><th scope="col" th:text="#{available}">Available</th></tr></thead>
+        <tbody>
+          <tr th:each="part : ${parts}">
+            <td><div class="part-label"><span class="icon-box small" th:classappend="${part.category}"><svg th:replace="~{fragments :: icon(${part.category})}"></svg></span>
+              <div><a class="record-link" th:href="@{|/${language}/parts/${part.id}|}" th:text="${part.name(language)}">Part name</a><small th:text="${part.sku}">SKU</small></div>
+            </div></td>
+            <td th:text="${part.bin}">A–04</td>
+            <td><strong class="stock-value" th:classappend="${part.low()} ? 'warning' : ''" th:text="${part.available()}">5</strong>
+              <small class="stock-warning" th:if="${part.low()}" th:text="#{low}">Low stock</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="card panel recent" aria-labelledby="recent-heading">
+      <div class="panel-heading"><h2 id="recent-heading" th:text="#{recent}">Recent reservations</h2><p th:text="#{timezone}">Times are shown in Istanbul time.</p></div>
+      <p th:if="${#lists.isEmpty(recent)}" class="empty" th:text="#{empty_reservations}">There are no reservations.</p>
+      <ul th:unless="${#lists.isEmpty(recent)}" class="recent-list">
+        <li th:each="reservation : ${recent}">
+          <span class="icon-box mechanical"><svg th:replace="~{fragments :: icon('held')}"></svg></span>
+          <div><strong th:text="${reservation.job}">WO-1042</strong><p th:text="|${reservation.partName(language)} · ×${reservation.quantity}|">Part · 6</p>
+            <small th:text="${T(dev.partsreserve.web.InterfaceLocale).timestamp(reservation.expiresAt, language)}">12 Dec · 10:00</small></div>
+          <span class="tag" th:classappend="${reservation.state.name().toLowerCase()}" th:text="${#messages.msg('state.' + reservation.state.name())}">Held</span>
+        </li>
+      </ul>
+      <a class="text-link view-link" th:href="@{|/${language}/reservations|}"><span th:text="#{view_all}">View reservations</span><svg th:replace="~{fragments :: icon('arrow')}"></svg></a>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

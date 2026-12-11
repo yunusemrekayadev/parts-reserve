@@ -1,0 +1,25 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org" th:lang="${language}">
+<head th:replace="~{fragments :: head(#{form_title})}"></head>
+<body>
+<div th:replace="~{fragments :: header('new')}"></div>
+<main class="wrap main" id="main" tabindex="-1">
+  <a class="back" th:href="@{|/${language}|}"><svg th:replace="~{fragments :: icon('back')}"></svg><span th:text="#{back}">Back to inventory</span></a>
+  <header class="page-heading"><h1 th:text="#{form_title}">Add a catalog part</h1><p th:text="#{form_intro}">Set the part’s labels, bin, and starting stock.</p></header>
+  <div th:replace="~{fragments :: messages}"></div>
+  <form class="card detail-card catalog-form" th:action="@{|/${language}/catalog|}" method="post">
+    <div class="field"><label for="sku" th:text="#{sku}">SKU</label><input id="sku" name="sku" minlength="3" maxlength="30" th:value="${draft == null ? '' : draft['sku']}" required></div>
+    <div class="field"><label for="bin" th:text="#{bin}">Bin</label><input id="bin" name="bin" maxlength="20" th:value="${draft == null ? '' : draft['bin']}" required></div>
+    <div class="field"><label for="english" th:text="#{english}">English part name</label><input id="english" name="english" maxlength="100" th:value="${draft == null ? '' : draft['english']}" required></div>
+    <div class="field"><label for="turkish" th:text="#{turkish}">Turkish part name</label><input id="turkish" name="turkish" maxlength="100" th:value="${draft == null ? '' : draft['turkish']}" required></div>
+    <div class="field"><label for="category" th:text="#{category}">Category</label><select id="category" name="category" required>
+      <option th:each="key : ${categories}" th:value="${key}" th:selected="${draft != null and draft['category'] == key}" th:text="${#messages.msg('category.' + key)}">Category</option>
+    </select></div>
+    <div class="field"><label for="initial-stock" th:text="#{initial}">Starting stock</label><input id="initial-stock" name="initialStock" type="number" min="0" max="1000" th:value="${draft == null ? 0 : draft['initialStock']}" required></div>
+    <div class="field"><label for="reorder-level" th:text="#{reorder}">Reorder level</label><input id="reorder-level" name="reorderLevel" type="number" min="0" max="1000" th:value="${draft == null ? 5 : draft['reorderLevel']}" required></div>
+    <div class="span-two"><button class="button primary" type="submit" th:text="#{create}">Create part</button></div>
+  </form>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
